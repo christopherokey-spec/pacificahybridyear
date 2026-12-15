@@ -41,9 +41,10 @@ def load():
    bench=bench.quantize(D('.01'),rounding=ROUND_HALF_UP)
   elif override:bench=D(override)
   else:raise ValueError(f'Tank {t}: supply GasBuddy average OR historical benchmark override')
-  x.update(tank=t,start=r['start_date'],end=r['end_date'],miles=miles,cost=cost,bench=bench,ev_share=x['electric_miles']/miles,cpmi=cost/miles,oldcpmi=bench/miles,savings=bench-cost,save_pct=(bench-cost)/bench if bench else D(0),note=notes.get(t,{}))
+  x.update(tank=t,start=r['start_date'],end=r['end_date'],miles=miles,cost=cost,bench=bench,ev_share=x['electric_miles']/miles,cpmi=cost/miles,oldcpmi=bench/miles,savings=bench-cost,save_pct=(bench-cost)/bench if bench else D(0),note=notes.get(t,{}),coupon=r.get('coupon','').strip().lower()=='yes')
   out.append(x)
  return out
+
 
 def main():
  tanks=load();last=tanks[-1];n=len(tanks)
@@ -123,7 +124,7 @@ def main():
   for line in ['Tank',f"#{t['tank']}"]:
    sp=soup.new_tag('span');sp.string=line;label.append(sp)
   tag.append(label);quick.append(tag)
- # Project to Date
+  # Project to Date
  year=soup.select_one('#year');set_text(year.select_one('.section-title'),f'Project to Date — Through Tank #{n}')
  for el,val in zip(year.select('.grid4 .metric strong'),[fmt(miles,1),pct(share),money(cost),money(saved)]):set_text(el,val)
  for label,val in [('Electric driving',fmt(ev,1)),('Gas‑engine miles',fmt(gas,1)),('Gasoline purchased',fmt(total('gas_gallons'),3)+' gal'),('Average energy cost per mile',cents(cpmi))]:row_value(year,label,val)
@@ -160,8 +161,13 @@ def main():
   points=' '.join(f'{x},{y(t[key]):.1f}' for x,t in zip(xs,tanks))
   svg_tag('polyline',{'points':points,'fill':'none','stroke':color,'stroke-width':stroke,'stroke-linejoin':'round','stroke-linecap':'round'})
   for x,t in zip(xs,tanks):svg_tag('circle',{'cx':x,'cy':f'{y(t[key]):.1f}','r':rad,'fill':color,'stroke':'var(--panel)','stroke-width':3})
- for x,t in zip(xs,tanks):svg_tag('text',{'x':x,'y':f'{y(t["cpmi"])-13:.1f}','text-anchor':'middle','fill':'var(--chart-label)','font-size':12,'font-weight':800},string=cents(t['cpmi']))
+ for x,t in zip(xs,tanks):svg_tag('text',{'x':x,'y':f'{y(t["cpmi"])-13:.1f}','text-anchor':'middle','fill':'var(--chart-label)','font-size':12,'font-weight':800},string=cents(t['cpmi'])+('*' if t['coupon'] else ''))
+ if any(t['coupon'] for t in tanks):
+  for p in year.select('p'):
+   if '2018 benchmark uses 22 MPG' in p.get_text():
+    set_text(p,p.get_text(strip=True)+' * Includes fuel coupon discount.')
  # costs
+
  costs=soup.select_one('#costs');set_text(costs.select_one('.section-title'),f'Cumulative real‑world energy cost — Through Tank #{n}')
  first=costs.select_one('.card.rows');totaldiv=first.select_one('.total');scroll=first.select_one('.cost-tank-scroll');
  for r in scroll.select('.row'):r.decompose()
