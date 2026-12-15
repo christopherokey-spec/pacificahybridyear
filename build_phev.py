@@ -160,7 +160,7 @@ def main():
  for key,color,rad,stroke in [('cpmi','var(--aurora)',7,5),('oldcpmi','var(--lake)',6,4)]:
   points=' '.join(f'{x},{y(t[key]):.1f}' for x,t in zip(xs,tanks))
   svg_tag('polyline',{'points':points,'fill':'none','stroke':color,'stroke-width':stroke,'stroke-linejoin':'round','stroke-linecap':'round'})
-   for x,t in zip(xs,tanks):
+  for x,t in zip(xs,tanks):
    if key=='cpmi' and t['coupon']:svg_tag('text',{'x':x,'y':f'{y(t[key])+9:.1f}','text-anchor':'middle','fill':color,'stroke':'var(--panel)','stroke-width':4,'paint-order':'stroke','font-size':26,'font-weight':900},string='*')
    else:svg_tag('circle',{'cx':x,'cy':f'{y(t[key]):.1f}','r':rad,'fill':color,'stroke':'var(--panel)','stroke-width':3})
  for x,t in zip(xs,tanks):svg_tag('text',{'x':x,'y':f'{y(t["cpmi"])-13:.1f}','text-anchor':'middle','fill':'var(--chart-label)','font-size':12,'font-weight':800},string=cents(t['cpmi']))
