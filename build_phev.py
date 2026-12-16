@@ -41,7 +41,8 @@ def load():
    bench=bench.quantize(D('.01'),rounding=ROUND_HALF_UP)
   elif override:bench=D(override)
   else:raise ValueError(f'Tank {t}: supply GasBuddy average OR historical benchmark override')
-  x.update(tank=t,start=r['start_date'],end=r['end_date'],miles=miles,cost=cost,bench=bench,ev_share=x['electric_miles']/miles,cpmi=cost/miles,oldcpmi=bench/miles,savings=bench-cost,save_pct=(bench-cost)/bench if bench else D(0),note=notes.get(t,{}),coupon=r.get('coupon','').strip().lower()=='yes')
+  disc=D(r.get('coupon_discount','0').strip() or 0)
+  x.update(tank=t,start=r['start_date'],end=r['end_date'],miles=miles,cost=cost,bench=bench,ev_share=x['electric_miles']/miles,cpmi=cost/miles,oldcpmi=bench/miles,savings=bench-cost,save_pct=(bench-cost)/bench if bench else D(0),note=notes.get(t,{}),coupon=disc>0,uncpmi=(cost+disc)/miles)
   out.append(x)
  return out
 
@@ -157,6 +158,11 @@ def main():
   svg_tag('line',{'x1':58,'x2':right,'y1':yy,'y2':yy,'stroke':'var(--chart-grid)'})
   svg_tag('text',{'x':47,'y':yy+4,'text-anchor':'end','fill':'var(--chart-axis)','font-size':12},string=f'{val:g}¢')
  for x,t in zip(xs,tanks):svg_tag('text',{'x':x,'y':260,'text-anchor':'middle','fill':'var(--chart-axis)','font-size':12},string=f"Tank #{t['tank']}")
+  for i,t in enumerate(tanks):
+  if i>0 and t['coupon']:
+   svg_tag('line',{'x1':xs[i-1],'y1':f"{y(tanks[i-1]['cpmi']):.1f}",'x2':xs[i],'y2':f"{y(t['uncpmi']):.1f}",'stroke':'var(--aurora)','stroke-width':3,'stroke-dasharray':'4 4','opacity':0.65})
+   svg_tag('circle',{'cx':xs[i],'cy':f"{y(t['uncpmi']):.1f}",'r':5,'fill':'var(--panel)','stroke':'var(--aurora)','stroke-width':2.5})
+   svg_tag('text',{'x':xs[i],'y':f"{y(t['uncpmi'])-11:.1f}",'text-anchor':'middle','fill':'var(--chart-axis)','font-size':11,'font-weight':700},string=cents(t['uncpmi']))
  for key,color,rad,stroke in [('cpmi','var(--aurora)',7,5),('oldcpmi','var(--lake)',6,4)]:
   points=' '.join(f'{x},{y(t[key]):.1f}' for x,t in zip(xs,tanks))
   svg_tag('polyline',{'points':points,'fill':'none','stroke':color,'stroke-width':stroke,'stroke-linejoin':'round','stroke-linecap':'round'})
@@ -164,6 +170,7 @@ def main():
    if key=='cpmi' and t['coupon']:svg_tag('text',{'x':x,'y':f'{y(t[key])+9:.1f}','text-anchor':'middle','fill':color,'stroke':'var(--panel)','stroke-width':4,'paint-order':'stroke','font-size':26,'font-weight':900},string='*')
    else:svg_tag('circle',{'cx':x,'cy':f'{y(t[key]):.1f}','r':rad,'fill':color,'stroke':'var(--panel)','stroke-width':3})
  for x,t in zip(xs,tanks):svg_tag('text',{'x':x,'y':f'{y(t["cpmi"])-13:.1f}','text-anchor':'middle','fill':'var(--chart-label)','font-size':12,'font-weight':800},string=cents(t['cpmi']))
+
 
  if any(t['coupon'] for t in tanks):
   for el in year.find_all(['p','div','small','span']):
