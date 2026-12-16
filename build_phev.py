@@ -69,7 +69,8 @@ def main():
   else:
    set_text(result,f"{pct(t['ev_share'])} electric driving held energy cost to {cents(t['cpmi'])} per mile — {pct(t['save_pct'])} below the 2018 Pacifica benchmark.")
    if t['coupon']:
-    result.append(soup.new_tag('br'));em=soup.new_tag('em');em.string=f"({cents(t['uncpmi'])} without fuel coupon)";result.append(em)
+      sp=soup.new_tag('span',attrs={'style':'display:block;margin-top:6px;font-size:.88em;font-style:italic'});sp.string=f"({cents(t['uncpmi'])} without fuel coupon)";result.append(sp)
+
 
   cost_card=[c for c in p.select('.card.rows') if c.select_one('.total')][0]
   for label,v in [('Gasoline',t['gas_cost']),('Home charging',t['home_cost']),('Public charging',t['public_cost'])]:row_value(cost_card,label,money(v))
