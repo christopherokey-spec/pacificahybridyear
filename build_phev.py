@@ -158,11 +158,11 @@ def main():
   svg_tag('line',{'x1':58,'x2':right,'y1':yy,'y2':yy,'stroke':'var(--chart-grid)'})
   svg_tag('text',{'x':47,'y':yy+4,'text-anchor':'end','fill':'var(--chart-axis)','font-size':12},string=f'{val:g}¢')
  for x,t in zip(xs,tanks):svg_tag('text',{'x':x,'y':260,'text-anchor':'middle','fill':'var(--chart-axis)','font-size':12},string=f"Tank #{t['tank']}")
-  for i,t in enumerate(tanks):
-  if i>0 and t['coupon']:
-   svg_tag('line',{'x1':xs[i-1],'y1':f"{y(tanks[i-1]['cpmi']):.1f}",'x2':xs[i],'y2':f"{y(t['uncpmi']):.1f}",'stroke':'var(--aurora)','stroke-width':3,'stroke-dasharray':'4 4','opacity':0.65})
-   svg_tag('circle',{'cx':xs[i],'cy':f"{y(t['uncpmi']):.1f}",'r':5,'fill':'var(--panel)','stroke':'var(--aurora)','stroke-width':2.5})
-   svg_tag('text',{'x':xs[i],'y':f"{y(t['uncpmi'])-11:.1f}",'text-anchor':'middle','fill':'var(--chart-axis)','font-size':11,'font-weight':700},string=cents(t['uncpmi']))
+ for i,t in enumerate(tanks):
+ if i>0 and t['coupon']:
+  svg_tag('line',{'x1':xs[i-1],'y1':f"{y(tanks[i-1]['cpmi']):.1f}",'x2':xs[i],'y2':f"{y(t['uncpmi']):.1f}",'stroke':'var(--aurora)','stroke-width':3,'stroke-dasharray':'4 4','opacity':0.65})
+  svg_tag('circle',{'cx':xs[i],'cy':f"{y(t['uncpmi']):.1f}",'r':5,'fill':'var(--panel)','stroke':'var(--aurora)','stroke-width':2.5})
+  svg_tag('text',{'x':xs[i],'y':f"{y(t['uncpmi'])-11:.1f}",'text-anchor':'middle','fill':'var(--chart-axis)','font-size':11,'font-weight':700},string=cents(t['uncpmi']))
  for key,color,rad,stroke in [('cpmi','var(--aurora)',7,5),('oldcpmi','var(--lake)',6,4)]:
   points=' '.join(f'{x},{y(t[key]):.1f}' for x,t in zip(xs,tanks))
   svg_tag('polyline',{'points':points,'fill':'none','stroke':color,'stroke-width':stroke,'stroke-linejoin':'round','stroke-linecap':'round'})
@@ -175,8 +175,10 @@ def main():
  if any(t['coupon'] for t in tanks):
   for el in year.find_all(['p','div','small','span']):
    if el.get_text(strip=True).startswith('2018 benchmark uses 22 MPG'):
-    set_text(el,el.get_text(strip=True)+' * Includes fuel coupon discount.')
+    el.append(soup.new_tag('br'))
+    el.append('* Includes fuel coupon discount.')
     break
+
 
  # costs
 
