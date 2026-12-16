@@ -174,7 +174,7 @@ def main():
  if any(t['coupon'] for t in tanks):
   leg=year.select_one('.chart-legend')
   if leg:
-   item=soup.new_tag('span',attrs={'class':'chart-key'});sw=soup.new_tag('i',attrs={'class':'chart-line','style':'background:none;border-top:3px dashed var(--aurora);height:0;border-radius:0;opacity:.75'});item.append(sw);item.append('Un-discounted cost/mi');leg.append(item)
+   item=soup.new_tag('span',attrs={'class':'chart-key'});sw=soup.new_tag('i',attrs={'class':'chart-line','style':'background:none;border-top:3px dashed var(--aurora);height:0;border-radius:0;opacity:.75'});item.append(sw);item.append('Cost without discount');leg.append(item)
   for el in year.find_all(['p','div','small','span']):
    if el.get_text(strip=True).startswith('2018 benchmark uses 22 MPG'):
     el.append(soup.new_tag('br'))
