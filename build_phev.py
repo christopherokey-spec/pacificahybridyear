@@ -66,7 +66,7 @@ def main():
   result=p.select_one('.big-number').parent.find('p')
   note=t['note']
   if note.get('tank_result_comment'):set_text(result,note['tank_result_comment'])
-   else:
+  else:
    set_text(result,f"{pct(t['ev_share'])} electric driving held energy cost to {cents(t['cpmi'])} per mile — {pct(t['save_pct'])} below the 2018 Pacifica benchmark.")
    if t['coupon']:
     result.append(soup.new_tag('br'));em=soup.new_tag('em');em.string=f"({cents(t['uncpmi'])} without fuel coupon)";result.append(em)
