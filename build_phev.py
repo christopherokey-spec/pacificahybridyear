@@ -169,15 +169,18 @@ def main():
   for x,t in zip(xs,tanks):
    if key=='cpmi' and t['coupon']:svg_tag('text',{'x':x,'y':f'{y(t[key])+9:.1f}','text-anchor':'middle','fill':color,'stroke':'var(--panel)','stroke-width':4,'paint-order':'stroke','font-size':26,'font-weight':900},string='*')
    else:svg_tag('circle',{'cx':x,'cy':f'{y(t[key]):.1f}','r':rad,'fill':color,'stroke':'var(--panel)','stroke-width':3})
- for x,t in zip(xs,tanks):svg_tag('text',{'x':x,'y':f'{y(t["cpmi"])-13:.1f}','text-anchor':'middle','fill':'var(--chart-label)','font-size':12,'font-weight':800},string=cents(t['cpmi']))
-
+  for x,t in zip(xs,tanks):svg_tag('text',{'x':x,'y':f"{y(t['cpmi'])+(21 if t['coupon'] else -13):.1f}",'text-anchor':'middle','fill':'var(--chart-label)','font-size':12,'font-weight':800},string=cents(t['cpmi']))
 
  if any(t['coupon'] for t in tanks):
+  leg=year.select_one('.chart-legend')
+  if leg:
+   item=soup.new_tag('span',attrs={'class':'chart-key'});sw=soup.new_tag('i',attrs={'class':'chart-line','style':'background:none;border-top:3px dashed var(--aurora);height:0;border-radius:0;opacity:.75'});item.append(sw);item.append('Un-discounted cost/mi');leg.append(item)
   for el in year.find_all(['p','div','small','span']):
    if el.get_text(strip=True).startswith('2018 benchmark uses 22 MPG'):
     el.append(soup.new_tag('br'))
     el.append('* Includes fuel coupon discount.')
     break
+
 
 
  # costs
