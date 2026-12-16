@@ -66,7 +66,7 @@ def main():
   result=p.select_one('.big-number').parent.find('p')
   note=t['note']
   if note.get('tank_result_comment'):set_text(result,note['tank_result_comment'])
-  else:set_text(result,f"{pct(t['ev_share'])} electric driving held energy cost to {cents(t['cpmi'])} per mile — {pct(t['save_pct'])} below the 2018 Pacifica benchmark.")
+  else:set_text(result,f"{pct(t['ev_share'])} electric driving held energy cost to {cents(t['cpmi'])} per mile — {pct(t['save_pct'])} below the 2018 Pacifica benchmark"+(f" ({cents(t['uncpmi'])} without fuel coupon)." if t['coupon'] else "."))
   cost_card=[c for c in p.select('.card.rows') if c.select_one('.total')][0]
   for label,v in [('Gasoline',t['gas_cost']),('Home charging',t['home_cost']),('Public charging',t['public_cost'])]:row_value(cost_card,label,money(v))
   set_text(cost_card.select_one('.total strong'),money(t['cost']))
